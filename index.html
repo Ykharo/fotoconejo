@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fotoconejo</title>
+<meta name="claude:search" content="Taller de fotos para niños, hecho para una mini impresora térmica con forma de conejo. Se toma o elige una foto, se le ponen estilos, deformaciones, adornos, marcos y texto, y se ve en blanco y negro tal como saldrá en el papel. Se guarda para imprimir con WalkPrint. Fotomatón, photo booth, editor de fotos con filtros.">
+<meta name="theme-color" content="#8fd3d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Gochi+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#8fd3d6,#17454b);--ink:light-dark(#3a1f2d,#fff1f4);
+--panel:light-dark(#fff,#2b1822);--tile:light-dark(#fde4ea,#472a38);--hot:#d92d63;--soft:light-dark(#7a4d60,#e6bccb)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Baloo 2",system-ui,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit}
+button,.btn{border:0;border-radius:14px;min-height:44px;padding:6px 14px;background:var(--tile);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}
+:focus-visible,.btn:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:8px;padding:6px 16px;min-height:48px}
+h1{font-size:22px;line-height:1.05;font-weight:800;margin:0;flex:1}
+#stage{position:relative;overflow:hidden;display:flex;justify-content:center}
+#toy{position:relative;width:calc(var(--p)*1.36);height:100%;--p:240px}
+.ear{position:absolute;top:calc(var(--p)*.02);width:calc(var(--p)*.13);height:calc(var(--p)*.34);border-radius:99px;background:linear-gradient(90deg,#f9c3d0,#eda3b5)}
+.ear.a{left:27%}.ear.b{right:27%}
+#body{position:absolute;top:calc(var(--p)*.2);left:0;right:0;height:calc(var(--p)*1.06);border-radius:calc(var(--p)*.22);background:linear-gradient(160deg,#fbd0da,#f0a9ba);box-shadow:inset calc(var(--p)*-.03) calc(var(--p)*-.03) 0 #e393a7,0 calc(var(--p)*.04) 0 #0002}
+#lens{position:absolute;left:50%;top:calc(var(--p)*.245);width:calc(var(--p)*.31);height:calc(var(--p)*.31);min-height:0;translate:-50% 0;border-radius:50%;padding:0;background:radial-gradient(circle at 60% 38%,#76565d 0 24%,#2a1a20 25% 100%);border:calc(var(--p)*.028) solid #f6bccb;box-shadow:0 0 0 2px #dd8fa4}
+#slot{position:absolute;left:8%;right:8%;top:calc(var(--p)*.59);height:8px;border-radius:4px;background:#4b2836}
+#paper{position:absolute;left:50%;translate:-50% 0;top:calc(var(--p)*.59 + 4px);width:var(--p);background:#fff;box-shadow:0 6px 0 #0003}
+#out{display:block;width:100%;touch-action:none;cursor:grab}
+#sel{position:absolute;border:2px dashed var(--hot);border-radius:12px;pointer-events:none}
+#note{position:absolute;bottom:6px;left:50%;translate:-50% 0;margin:0;background:var(--ink);color:var(--bg);padding:3px 12px;border-radius:12px;font-size:14px;width:max-content;max-width:94%;text-align:center}
+#panel{background:var(--panel);border-radius:24px 24px 0 0;padding:12px 16px max(12px,env(safe-area-inset-bottom));display:grid;gap:10px}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.main{background:var(--hot);color:#fff}
+.btn{position:relative;overflow:hidden}.btn input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+#tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none}
+#tabs button{background:none;flex:1 0 auto;padding:4px 6px;font-size:15px;color:var(--soft)}
+#tabs [aria-selected=true]{background:var(--ink);color:var(--panel)}
+#box{height:122px;display:grid;align-content:center}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:4px;scrollbar-width:thin}
+.strip button{flex:none;flex-direction:column;width:88px;padding:6px 4px;gap:4px;font-size:14px;justify-content:flex-start}
+.strip canvas{width:68px;height:68px;border-radius:9px;background:#fff;display:block}
+.strip [aria-pressed=true],.seg [aria-pressed=true]{background:var(--hot);color:#fff}
+label.f{display:grid;grid-template-columns:92px 1fr;align-items:center;gap:8px;min-height:36px}
+input[type=range]{accent-color:var(--hot);width:100%;height:32px;margin:0}
+input[type=text]{width:100%;min-height:46px;border-radius:14px;border:2px solid var(--soft);background:none;padding:4px 14px}
+dialog{overflow:auto;border:0;border-radius:24px;background:var(--panel);color:var(--ink);padding:20px;width:min(440px,calc(100% - 24px));max-height:94%}
+dialog::backdrop{background:#2a1220b0}
+h2{margin:0 0 10px;font-size:26px;line-height:1.05}
+#final{display:block;margin:0 auto;max-height:34vh;max-width:70%;box-shadow:0 0 0 1px #0003;-webkit-touch-callout:default}
+ol{padding-left:22px;margin:12px 0}a{color:inherit;font-weight:700}
+dialog p{margin:8px 0}progress{width:100%;accent-color:var(--hot)}
+@media(min-width:860px){
+body{grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(380px,460px)}
+header{grid-column:1/-1}#panel{border-radius:28px 0 0 0;padding:28px;align-content:start;gap:16px;overflow:auto}
+#box{height:auto;min-height:230px;align-content:start}.strip{flex-wrap:wrap}h1{font-size:32px}#tabs{flex-wrap:wrap}}
+@media(max-height:620px) and (max-width:859px){#box{height:108px}#panel{gap:6px;padding-top:8px}}
+</style>
+</head>
+<body>
+<header><h1>Fotoconejo</h1></header>
+<main id="stage"><div id="toy">
+<i class="ear a"></i><i class="ear b"></i><div id="body"></div>
+<button id="lens" aria-label="Cámara en vivo"></button><div id="slot"></div>
+<div id="paper"><canvas id="out" aria-label="Vista previa de la impresión"></canvas><div id="sel" hidden></div></div>
+</div><p id="note" role="status">Dibujo de ejemplo. ¡Toma tu primera foto!</p></main>
+<section id="panel">
+<div class="row" id="shots">
+<label class="btn" id="takeL">Tomar foto<input type="file" id="take" accept="image/*" capture="user"></label>
+<label class="btn">Elegir foto<input type="file" id="pick" accept="image/*"></label>
+<button id="live">En vivo</button>
+<button id="print" class="main">Imprimir</button></div>
+<div class="row" id="liveRow" hidden><button id="stop">Cancelar</button><button id="snap" class="main">¡Capturar!</button></div>
+<div id="tabs" role="tablist"></div>
+<div id="box"></div>
+</section>
+<dialog id="dlg"><h2>¡Lista para imprimir!</h2><img id="final" alt="Imagen final en blanco y negro">
+<div id="direct" hidden><p>Enciende la impresora y cierra la app WalkPrint antes de conectar.</p>
+<div class="row seg" id="dens"></div><p></p><button id="ble" class="main" style="width:100%">Conectar e imprimir</button><progress id="prog" max="1" value="0" hidden></progress></div>
+<ol id="steps"><li>Guarda la imagen. En el teléfono también puedes dejarla presionada y elegir guardar en Fotos.</li>
+<li>Abre WalkPrint y conecta la impresora.</li><li>Toca «Picture print», elige esta imagen e imprime.</li></ol>
+<p id="msg" role="status"></p>
+<div class="row"><button id="close">Volver</button><button id="save" class="main">Guardar imagen</button></div>
+<p>¿No tienes WalkPrint? <a href="https://apps.apple.com/app/walkprint/id1491753561">iPhone</a> o <a href="https://play.google.com/store/apps/details?id=com.yhk.rabbit.print.walkprint">Android</a></p></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),W=384;
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const DEF={style:'foto',warp:'no',frame:'corazones',size:'1',text:'¡Hola!',light:0,contrast:15,zoom:1,px:0,py:0,items:[],dens:15};
+let S=structuredClone(DEF),photo,photoURL='',tab='Estilo',sel=-1,video=null,stream=null;
+S.items=[{k:'corona',x:192,y:62,s:92,r:0}];
+
+/* ---------- foto de ejemplo ---------- */
+function sample(){
+ const c=mk(600,600),x=c.getContext('2d');let g=x.createLinearGradient(0,0,0,600);g.addColorStop(0,'#777');g.addColorStop(1,'#eee');x.fillStyle=g;x.fillRect(0,0,600,600);
+ x.fillStyle='#555';x.beginPath();x.ellipse(300,640,420,160,0,0,7);x.fill();
+ const E=(a,b,rx,ry,r,l,d)=>{const q=x.createRadialGradient(a-rx*.3,b-ry*.3,4,a,b,Math.max(rx,ry));q.addColorStop(0,l);q.addColorStop(1,d);x.fillStyle=q;x.beginPath();x.ellipse(a,b,rx,ry,r,0,7);x.fill()};
+ E(215,150,42,130,-.15,'#fff','#bbb');E(385,150,42,130,.15,'#fff','#bbb');E(215,165,20,90,-.15,'#aaa','#888');E(385,165,20,90,.15,'#aaa','#888');
+ E(300,560,170,150,0,'#fff','#aaa');E(300,350,180,155,0,'#fff','#b4b4b4');
+ E(235,330,20,26,0,'#333','#000');E(365,330,20,26,0,'#333','#000');E(228,321,7,8,0,'#fff','#fff');E(358,321,7,8,0,'#fff','#fff');
+ E(185,390,30,18,0,'#999','#ccc');E(415,390,30,18,0,'#999','#ccc');E(300,378,17,12,0,'#444','#222');
+ x.strokeStyle='#222';x.lineWidth=6;x.lineCap='round';x.beginPath();x.moveTo(300,390);x.quadraticCurveTo(295,425,262,415);x.moveTo(300,390);x.quadraticCurveTo(305,425,338,415);x.stroke();return c}
+
+/* ---------- deformaciones: devuelven de dónde leer cada punto (coordenadas -1..1) ---------- */
+const WARPS={no:['Normal',(x,y)=>[x,y]],
+globo:['Pez globo',(x,y)=>{const r=Math.hypot(x,y);if(r>=1)return[x,y];const k=.4+.6*r;return[x*k,y*k]}],
+hormiga:['Hormiga',(x,y)=>{const r=Math.hypot(x,y);if(r>=1||!r)return[x,y];const k=Math.pow(r,.55)/r;return[x*k,y*k]}],
+remolino:['Remolino',(x,y)=>{const r=Math.hypot(x,y);if(r>=1)return[x,y];const a=(1-r)**2*3,c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]}],
+gemelas:['Gemelas',(x,y)=>[-Math.abs(x)*.9+.12,y]],
+gelatina:['Gelatina',(x,y)=>[x+.09*Math.sin(y*9),y+.06*Math.sin(x*8)]],
+caleido:['Caleidoscopio',(x,y)=>{const r=Math.hypot(x,y),n=Math.PI/3;let a=Math.atan2(y,x)+7*n;a=Math.abs(a%(2*n)-n);return[r*Math.cos(a+.9)*.85,r*Math.sin(a+.9)*.85-.1]}]};
+function gray(src,w,h,z=S.zoom){
+ const sw=src.videoWidth||src.width,sh=src.videoHeight||src.height,k=Math.max(w/sw,h/sh)*z,dw=sw*k,dh=sh*k,c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});
+ x.fillStyle='#fff';x.fillRect(0,0,w,h);x.imageSmoothingQuality='high';
+ x.drawImage(src,(w-dw)/2+S.px*(dw-w)/2,(h-dh)/2+S.py*(dh-h)/2,dw,dh);
+ const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=.3*d[i*4]+.59*d[i*4+1]+.11*d[i*4+2];return g}
+function warp(g,w,h,f){
+ const o=new Float32Array(w*h),R=Math.min(w,h)/2;
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){let[a,b]=f((x-w/2)/R,(y-h/2)/R);a=clamp(a*R+w/2,0,w-1.01);b=clamp(b*R+h/2,0,h-1.01);
+  const u=a|0,v=b|0,p=a-u,q=b-v,j=v*w+u;o[i]=(g[j]*(1-p)+g[j+1]*p)*(1-q)+(g[j+w]*(1-p)+g[j+w+1]*p)*q}return o}
+function levels(g){
+ const H=new Uint32Array(256);for(const v of g)H[clamp(v,0,255)|0]++;let a=0,b=255,n=0,t=g.length*.01;while(a<120&&(n+=H[a])<t)a++;n=0;while(b>135&&(n+=H[b])<t)b--;
+ const c=1+S.contrast/60;return g.map(v=>clamp(((v-a)/(b-a)*255-128)*c+128+S.light*1.1,0,255))}
+function blur(g,w,h,r){r=Math.max(1,Math.round(r));let s=g;for(let k=0;k<2;k++){const t=new Float32Array(w*h),u=new Float32Array(w*h),n=2*r+1;
+ for(let y=0;y<h;y++){let a=0;for(let x=-r;x<=r;x++)a+=s[y*w+clamp(x,0,w-1)];for(let x=0;x<w;x++){t[y*w+x]=a/n;a+=s[y*w+Math.min(w-1,x+r+1)]-s[y*w+Math.max(0,x-r)]}}
+ for(let x=0;x<w;x++){let a=0;for(let y=-r;y<=r;y++)a+=t[clamp(y,0,h-1)*w+x];for(let y=0;y<h;y++){u[y*w+x]=a/n;a+=t[Math.min(h-1,y+r+1)*w+x]-t[Math.max(0,y-r)*w+x]}}s=u}return s}
+
+/* ---------- estilos: gris -> 1 = negro ---------- */
+function atkinson(g,w,h){const a=Float32Array.from(g,v=>255*Math.pow(v/255,.8)),o=new Uint8Array(w*h);
+ for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++){const k=a[i]<128,e=(a[i]-(k?0:255))/8;o[i]=k;
+  if(x+1<w)a[i+1]+=e;if(x+2<w)a[i+2]+=e;if(y+1<h){if(x)a[i+w-1]+=e;a[i+w]+=e;if(x+1<w)a[i+w+1]+=e}if(y+2<h)a[i+2*w]+=e}return o}
+const each=(w,h,f)=>{const o=new Uint8Array(w*h);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)o[i]=f(x,y,i)?1:0;return o};
+const lines=(g,w,h,t)=>{const a=blur(g,w,h,1),b=blur(g,w,h,3);return each(w,h,(x,y,i)=>a[i]-b[i]<-t)};
+const dot=(x,y,c)=>{const u=(x+y)/c*Math.PI/1.414*2,v=(x-y)/c*Math.PI/1.414*2;return(Math.cos(u)+Math.cos(v)+2)/4};
+const STYLES={foto:['Foto',atkinson],
+comic:['Cómic',(g,w,h)=>{const b=blur(g,w,h,1),l=lines(g,w,h,9);return each(w,h,(x,y,i)=>l[i]||b[i]<62||(b[i]<165&&dot(x,y,7)>.62))}],
+colorear:['Para colorear',(g,w,h)=>lines(g,w,h,4.5)],
+lapiz:['Lápiz',(g,w,h)=>{const b=blur(g,w,h,6);return atkinson(g.map((v,i)=>255*Math.pow(clamp(v/(b[i]+1),0,1),2.6)*(.72+.28*v/255)),w,h)}],
+puntos:['Puntitos',(g,w,h)=>each(w,h,(x,y,i)=>dot(x,y,9)*255>g[i]*.94+12)],
+rayas:['Rayitas',(g,w,h)=>{const b=blur(g,w,h,1);return each(w,h,(x,y,i)=>{const t=((y+5*Math.sin(x/22))/7+100)%1;return Math.abs(t-.5)*2<(1-b[i]/255)*.95})}],
+pixel:['Videojuego',(g,w,h)=>{const n=w>150?6:3,B=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],b=blur(g,w,h,n/2);return each(w,h,(x,y)=>{const u=x/n|0,v=y/n|0,j=Math.min(h-1,v*n+(n>>1))*w+Math.min(w-1,u*n+(n>>1));return b[j]<(B[(v%4)*4+u%4]+.5)*13+24})}],
+negativo:['Fantasma',(g,w,h)=>atkinson(g.map(v=>255-v),w,h)]};
+const SK=Object.keys(STYLES);
+
+/* ---------- adornos (caja de -50 a 50) ---------- */
+const P=(x,d,f='#fff',lw=5)=>{const p=new Path2D(d);x.fillStyle=f;x.strokeStyle='#000';x.lineWidth=lw;x.lineJoin=x.lineCap='round';if(f)x.fill(p);if(lw)x.stroke(p)};
+const HEART='M0 38C-60-4-38-42-14-34C-5-31 0-22 0-18C0-22 5-31 14-34C38-42 60-4 0 38Z';
+const star=(n,R,r)=>{let d='';for(let i=0;i<n*2;i++){const a=i*Math.PI/n-Math.PI/2,q=i%2?r:R;d+=(i?'L':'M')+(q*Math.cos(a)).toFixed(1)+' '+(q*Math.sin(a)).toFixed(1)}return d+'Z'};
+const ITEMS={corona:['Corona',x=>{P(x,'M-42 28L-48-22L-22 2L0-36L22 2L48-22L42 28Z');P(x,'M-42 16H42','',4);P(x,'M-6 6L0-4L6 6L0 14Z','#000',0)}],
+orejas:['Orejas',x=>{for(const s of[-1,1]){x.save();x.scale(s,1);x.rotate(.16);P(x,'M14 44C4 0 10-48 24-48C40-48 42 0 34 44Z');P(x,'M20 34C14 0 18-34 24-34C32-34 32 0 28 34Z','#000',0);x.restore()}}],
+lentes:['Lentes',x=>{P(x,'M-48-12H48','',6);P(x,'M-46-14H-6C-4 22-42 24-46-14ZM46-14H6C4 22 42 24 46-14Z','#000');P(x,'M-38-6L-28 6M16-6L26 6','',0);x.strokeStyle='#fff';x.lineWidth=4;x.stroke(new Path2D('M-37-7L-27 5M16-7L26 5'))}],
+bigote:['Bigote',x=>P(x,'M0-6C-10-20-28-14-32 0C-35 8-44 8-49 0C-46 24-12 24 0 8C12 24 46 24 49 0C44 8 35 8 32 0C28-14 10-20 0-6Z','#000',2)],
+hocico:['Hocico',x=>{P(x,'M-9-12H9L0 0Z','#000');P(x,'M0 0Q-2 16-14 12M0 0Q2 16 14 12M-22-4L-48-12M-22 4L-48 6M22-4L48-12M22 4L48 6','')}],
+corazon:['Corazón',x=>P(x,HEART,'#000')],
+estrella:['Estrella',x=>P(x,star(5,46,20))],
+moño:['Moño',x=>{P(x,'M-6 0C-20-34-50-34-46 0C-50 34-20 34-6 0ZM6 0C20-34 50-34 46 0C50 34 20 34 6 0Z');P(x,'M-9-10H9V10H-9Z','#000')}],
+flor:['Flor',x=>{for(let i=0;i<6;i++){x.save();x.rotate(i*Math.PI/3);P(x,'M0-8C-22-22-14-46 0-46C14-46 22-22 0-8Z');x.restore()}P(x,'M-12 0A12 12 0 1 0 12 0A12 12 0 1 0-12 0Z','#000')}],
+gorro:['Gorro navideño',x=>{P(x,'M-36 20C-30-40 20-50 44 2C30-10 28-8 34 20Z','#000');P(x,'M-42 18H40V36H-42Z');P(x,'M34 8A11 11 0 1 0 56 8A11 11 0 1 0 34 8Z')}],
+globito:['¡Guau!',x=>{P(x,star(12,49,37));x.fillStyle='#000';x.font='27px "Gochi Hand",cursive';x.textAlign='center';x.textBaseline='middle';x.fillText('¡Guau!',0,2)}]};
+function put(x,it){x.save();x.translate(it.x,it.y);x.rotate(it.r*Math.PI/180);x.scale(it.s/100,it.s/100);ITEMS[it.k][1](x);x.restore()}
+
+/* ---------- marcos ---------- */
+const FR={no:['Sin marco'],corazones:['Corazones',(x,i)=>{x.scale(.2,.2);P(x,HEART,i%2?'#fff':'#000',9)}],
+estrellas:['Estrellas',(x,i)=>{x.scale(.24,.24);P(x,star(5,46,20),i%2?'#fff':'#000',8)}],
+flores:['Flores',(x,i)=>{x.scale(.24,.24);ITEMS.flor[1](x)}],
+cine:['Película'],puntos:['Lunares',(x,i)=>{x.beginPath();x.arc(0,0,i%2?4:8,0,7);x.fillStyle='#000';x.fill()}]};
+function frame(x,w,h,k){if(k=='no')return;
+ if(k=='cine'){x.fillStyle='#000';x.fillRect(0,0,28,h);x.fillRect(w-28,0,28,h);x.fillRect(0,0,w,8);x.fillRect(0,h-8,w,8);x.fillStyle='#fff';for(let y=14;y<h-14;y+=26)for(const a of[7,w-21])x.fillRect(a,y,14,14);return}
+ const nx=Math.round((w-28)/26),ny=Math.round((h-28)/26);let i=0;const d=(a,b)=>{x.save();x.translate(a,b);FR[k][1](x,i++);x.restore()};
+ for(let a=0;a<nx;a++)d(14+a*(w-28)/nx,14);for(let a=0;a<ny;a++)d(w-14,14+a*(h-28)/ny);for(let a=nx;a>0;a--)d(14+a*(w-28)/nx,h-14);for(let a=ny;a>0;a--)d(14,14+a*(h-28)/ny)}
+
+/* ---------- composición: el lienzo es exactamente lo que se imprime ---------- */
+function paintBits(x,b,w,h,X,Y){const m=x.createImageData(w,h);for(let i=0;i<b.length;i++){const v=b[i]?0:255;m.data[i*4]=m.data[i*4+1]=m.data[i*4+2]=v;m.data[i*4+3]=255}x.putImageData(m,X,Y)}
+const process=(src,w,h,st,wp)=>STYLES[st][1](levels(warp(gray(src,w,h),w,h,WARPS[wp][1])),w,h);
+let base;
+function compose(){
+ const src=video||photo,b=S.frame=='no'?0:28,pw=W-2*b,ph=S.size=='2'?Math.round(pw*4/3):pw,th=S.text.trim()?62:0,H=ph+th+2*b;
+ base=mk(W,H);const x=base.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+ if(S.size=='4'){const q=(pw-6)/2;for(let i=0;i<4;i++)paintBits(x,process(src,q,q,SK[(SK.indexOf(S.style)+i)%SK.length],S.warp),q,q,b+(i%2)*(q+6),b+(i>>1)*(q+6))}
+ else paintBits(x,process(src,pw,ph,S.style,S.warp),pw,ph,b,b);
+ frame(x,W,H,S.frame);
+ if(th){let f=50;x.fillStyle='#000';x.textAlign='center';x.textBaseline='middle';do x.font=f+'px "Gochi Hand",cursive';while(x.measureText(S.text).width>pw-12&&--f>14);x.fillText(S.text,W/2,b+ph+th/2)}
+}
+function draw(full=true){
+ if(full)compose();const c=$('out');if(c.width!=W||c.height!=base.height){c.width=W;c.height=base.height;fit()}
+ const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(base,0,0);S.items.forEach(i=>put(x,i));
+ const m=x.getImageData(0,0,W,c.height),d=m.data;for(let i=0;i<d.length;i+=4)d[i]=d[i+1]=d[i+2]=d[i]<128?0:255;x.putImageData(m,0,0);
+ const s=S.items[sel],e=$('sel');e.hidden=!s||tab!='Adornos';if(s){const k=100/W;e.style.cssText=`left:${(s.x-s.s/2)*k}%;width:${s.s*k}%;top:${(s.y-s.s/2)/c.height*100}%;height:${s.s/c.height*100}%;rotate:${s.r}deg`}}
+let raf=0,need=false;const ask=(f=true)=>{need=need||f;raf=raf||requestAnimationFrame(()=>{raf=0;const n=need;need=false;draw(n)})};
+function fit(){const r=$('stage').getBoundingClientRect(),q=$('out').height/W;$('toy').style.setProperty('--p',Math.max(90,Math.min((r.width-24)/1.36,(r.height-14)/(.6+q),440))+'px')}
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+
+/* ---------- panel ---------- */
+const TABS=['Estilo','Forma','Adornos','Marco','Texto','Ajustes'];
+function el(t,p={},...k){const e=Object.assign(document.createElement(t),p);e.append(...k);return e}
+function tile(name,on,fn,paint){const c=mk(136,136),b=el('button',{type:'button',onclick:fn},c,name);b.setAttribute('aria-pressed',on);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,136,136);paint(x);return b}
+function range(id,name,lo,hi,step,get,set,full=true){const i=el('input',{type:'range',id,min:lo,max:hi,step,value:get(),oninput(){set(+this.value);ask(full)}});return el('label',{className:'f'},name,i)}
+function seg(opts,get,set){return el('div',{className:'row seg'},...opts.map(([v,n])=>{const b=el('button',{type:'button',onclick(){set(v);for(const q of b.parentNode.children)q.setAttribute('aria-pressed',q===b)}},n);b.setAttribute('aria-pressed',get()==v);return b}))}
+function panel(){
+ $('tabs').replaceChildren(...TABS.map(t=>{const b=el('button',{type:'button',onclick(){tab=t;panel();ask(false)}},t);b.setAttribute('role','tab');b.setAttribute('aria-selected',t==tab);return b}));
+ const B=$('box'),old=B.dataset.t==tab?B.querySelector('.strip')?.scrollLeft:0,st=el('div',{className:'strip'}),src=video||photo,k=[st];B.dataset.t=tab;
+ if(tab=='Estilo')for(const s of SK)st.append(tile(STYLES[s][0],s==S.style,()=>{S.style=s;panel();ask()},x=>paintBits(x,process(src,136,136,s,'no'),136,136,0,0)));
+ if(tab=='Forma')for(const s in WARPS)st.append(tile(WARPS[s][0],s==S.warp,()=>{S.warp=s;panel();ask()},x=>paintBits(x,process(src,136,136,'foto',s),136,136,0,0)));
+ if(tab=='Marco')for(const s in FR)st.append(tile(FR[s][0],s==S.frame,()=>{S.frame=s;panel();ask()},x=>{x.scale(.8,.8);frame(x,170,170,s)}));
+ if(tab=='Adornos'){const it=S.items[sel];
+  if(it)k.splice(0,1,range('is','Tamaño',30,320,1,()=>it.s,v=>it.s=v,false),range('ir','Girar',-180,180,1,()=>it.r,v=>it.r=v,false),
+   el('div',{className:'row'},el('button',{type:'button',onclick(){S.items.splice(sel,1);sel=-1;panel();ask(false)}},'Quitar'),el('button',{type:'button',onclick(){sel=-1;panel();ask(false)}},'Listo, poner otro')));
+  else for(const s in ITEMS)st.append(tile(ITEMS[s][0],false,()=>{S.items.push({k:s,x:192,y:150,s:120,r:0});sel=S.items.length-1;panel();ask(false);say('Arrástralo con el dedo hasta su lugar')},x=>put(x,{k:s,x:68,y:68,s:112,r:0})))}
+ if(tab=='Texto')k.splice(0,1,el('input',{type:'text',id:'txt',maxLength:28,value:S.text,placeholder:'Escribe algo corto',ariaLabel:'Texto bajo la foto',oninput(){S.text=this.value;ask()}}),el('div',{className:'row',style:'margin-top:8px'},...['¡Feliz Navidad!','Mejores amigas','Te quiero'].map(t=>el('button',{type:'button',style:'font-size:14px;padding:4px',onclick(){S.text=t;panel();ask()}},t))));
+ if(tab=='Ajustes')k.splice(0,1,seg([['1','Cuadrada'],['2','Alta'],['4','4 en 1']],()=>S.size,v=>{S.size=v;ask()}),range('zo','Acercar',1,4,.05,()=>S.zoom,v=>S.zoom=v),range('li','Luz',-80,80,1,()=>S.light,v=>S.light=v));
+ B.replaceChildren(...k);if(old)st.scrollLeft=old}
+
+let nt;const say=(t,ms=3500)=>{clearTimeout(nt);$('note').textContent=t;$('note').hidden=!t;if(ms)nt=setTimeout(()=>$('note').hidden=true,ms)};
+
+/* ---------- mover adornos o la foto ---------- */
+const pt=e=>{const r=$('out').getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*$('out').height]};let dr=null;
+$('out').onpointerdown=e=>{const[x,y]=pt(e);let h=-1;S.items.forEach((s,i)=>{if(Math.hypot(x-s.x,y-s.y)<Math.max(26,s.s*.48))h=i});$('out').setPointerCapture(e.pointerId);dr={h,x,y};
+ if(h>=0){sel=h;tab='Adornos';panel();ask(false)}else if(sel>=0){sel=-1;panel();ask(false)}};
+$('out').onpointermove=e=>{if(!dr)return;const[x,y]=pt(e),dx=x-dr.x,dy=y-dr.y;dr.x=x;dr.y=y;const s=S.items[dr.h];
+ if(s){s.x=clamp(s.x+dx,0,W);s.y=clamp(s.y+dy,0,$('out').height);ask(false)}
+ else if(!video){const p=S.size=='2'?4/3:1,a=photo.width/photo.height*p,ex=W*(Math.max(1,a)*S.zoom-1),ey=W*p*(Math.max(1,1/a)*S.zoom-1);if(ex>1)S.px=clamp(S.px+2*dx/ex,-1,1);if(ey>1)S.py=clamp(S.py+2*dy/ey,-1,1);ask()}};
+$('out').onpointerup=$('out').onpointercancel=()=>dr=null;
+
+/* ---------- fotos y cámara ---------- */
+function use(src,w,h,flip){const k=Math.min(1,1000/Math.max(w,h)),c=mk(Math.round(w*k),Math.round(h*k)),x=c.getContext('2d');if(flip){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(src,0,0,c.width,c.height);photo=c;photoURL=c.toDataURL('image/jpeg',.85);S.zoom=1;S.px=S.py=0}
+function load(f){if(!f)return;const i=new Image,u=URL.createObjectURL(f);i.onload=()=>{if(!photoURL)S.items=[],sel=-1;use(i,i.naturalWidth,i.naturalHeight);URL.revokeObjectURL(u);panel();ask();say('Arrastra la foto para acomodarla')};i.onerror=()=>{URL.revokeObjectURL(u);say('No pude abrir esa foto. Prueba con otra.')};i.src=u}
+for(const i of['take','pick'])$(i).onchange=e=>{load(e.target.files[0]);e.target.value=''};
+if(!matchMedia('(pointer:coarse)').matches)$('takeL').hidden=true;
+addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();load(e.dataTransfer.files[0])});
+function stop(){stream?.getTracks().forEach(t=>t.stop());stream=video=null;$('liveRow').hidden=true;$('shots').hidden=false;panel();ask()}
+async function live(){if(video)return;try{
+  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960}}});const v=el('video',{muted:true,playsInline:true});v.srcObject=stream;await v.play();
+  if(!photoURL)S.items=[],sel=-1;S.zoom=1;S.px=S.py=0;const m=mk(v.videoWidth,v.videoHeight),mx=m.getContext('2d');mx.translate(m.width,0);mx.scale(-1,1);mx.drawImage(v,0,0);video=m;
+  $('liveRow').hidden=false;$('shots').hidden=true;panel();say('Cámara encendida: prueba estilos y formas',0);let last=0;
+  const tick=t=>{if(video!==m)return;if(t-last>80&&!document.hidden){last=t;mx.drawImage(v,0,0);draw()}requestAnimationFrame(tick)};requestAnimationFrame(tick)
+ }catch{stream?.getTracks().forEach(t=>t.stop());stream=null;say(matchMedia('(pointer:coarse)').matches?'La cámara en vivo no está disponible aquí. Usa «Tomar foto».':'No pude usar la cámara. Usa «Elegir foto».',6000)}}
+$('live').onclick=$('lens').onclick=live;$('stop').onclick=()=>{stop();say('')};
+$('snap').onclick=()=>{use(video,video.width,video.height);stop();say('¡Qué buena foto!')};
+
+/* ---------- guardar ---------- */
+let dl=null;window.claude?.use?.('downloads').then(d=>dl=d).catch(()=>{});
+const png=()=>new Promise(r=>$('out').toBlob(r,'image/png'));
+$('print').onclick=()=>{sel=-1;panel();draw();$('final').src=$('out').toDataURL('image/png');$('msg').textContent='';$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('save').onclick=async()=>{const M=$('msg');try{const b=await png(),name='fotoconejo.png',f=new File([b],name,{type:'image/png'});
+  if(dl)await dl.save({filename:name,data:b});
+  else if(self!==top||window.claude){M.textContent='Aquí no se puede guardar con el botón. Deja presionada la imagen, o haz una captura de pantalla.';return}
+  else if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});
+  else{const a=el('a',{href:URL.createObjectURL(b),download:name});a.click()}
+  M.textContent='Imagen lista. Ahora ábrela en WalkPrint.'}catch{M.textContent='No se guardó. Inténtalo otra vez o deja presionada la imagen.'}};
+
+/* ---------- impresión directa por Bluetooth (solo donde el navegador lo permite) ----------
+   Impresoras YHK: ESC/POS sobre un puente serie BLE. Cada fila de 384 puntos va en su propio paquete GS v 0. */
+const SVC='49535343-fe7d-4ae5-8fa9-9fafd205e455',TX='49535343-8841-43f4-a8d4-ecbe34729bb3';let dev=null,tx=null,busy=false;
+const canBT=!!navigator.bluetooth&&(self===top||!!document.featurePolicy?.allowsFeature?.('bluetooth'));
+if(canBT){$('direct').hidden=false;$('steps').before(el('p',{},'Si la conexión directa no funciona, usa WalkPrint:'));$('dens').replaceWith(seg([[10,'Suave'],[15,'Normal'],[20,'Oscura']],()=>S.dens,v=>S.dens=v))}
+const wait=t=>new Promise(r=>setTimeout(r,t));
+const send=b=>tx.writeValueWithResponse?tx.writeValueWithResponse(b):tx.writeValue(b);
+function rows(c){const d=c.getContext('2d').getImageData(0,0,W,c.height).data,o=[];for(let y=0;y<c.height;y++){const p=new Uint8Array(56);p.set([0x1d,0x76,0x30,0,48,0,1,0]);for(let x=0;x<W;x++)if(d[(y*W+x)*4]<128)p[8+(x>>3)]|=128>>(x&7);o.push(p)}return o}
+$('ble').onclick=async()=>{if(busy)return;busy=true;$('ble').disabled=true;const M=$('msg'),G=$('prog');try{
+  if(!dev?.gatt.connected){M.textContent='Elige tu impresora en la lista…';dev=await navigator.bluetooth.requestDevice({filters:[{services:[SVC]},{namePrefix:'YHK'}],optionalServices:[SVC]});const s=await dev.gatt.connect();tx=await(await s.getPrimaryService(SVC)).getCharacteristic(TX)}
+  M.textContent='Imprimiendo…';G.hidden=false;await send(new Uint8Array([0x1d,0x49,0xf0,S.dens]));await wait(50);await send(new Uint8Array([0x1b,0x40]));await wait(50);
+  const R=rows($('out')),blank=new Uint8Array(56);blank.set([0x1d,0x76,0x30,0,48,0,1,0]);for(let i=0;i<90;i++)R.push(blank);
+  for(let i=0;i<R.length;i++){await send(R[i]);if(i%8==0)G.value=i/R.length}M.textContent='¡Listo! Corta el papel con cuidado.'
+ }catch(e){M.textContent=e.name=='NotFoundError'?'No se eligió ninguna impresora. También puedes guardar la imagen y usar WalkPrint.':'Se cortó la conexión con la impresora. Apágala, enciéndela y prueba otra vez, o usa WalkPrint.'}
+ finally{busy=false;$('ble').disabled=false;G.hidden=true}};
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ---------- inicio ---------- */
+function start(d){d=d||{};if(d.S)S={...S,...d.S};photo=sample();if(d.photo){const i=new Image;i.onload=()=>{use(i,i.width,i.height);if(d.S){S.zoom=d.S.zoom;S.px=d.S.px;S.py=d.S.py}panel();ask()};i.src=d.photo;$('note').hidden=true}
+ panel();draw();fit();document.fonts?.load('40px "Gochi Hand"','¡Guau!').then(()=>{ask()}).catch(()=>{})}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,photo:photoURL}));hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
